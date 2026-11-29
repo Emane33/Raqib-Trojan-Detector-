@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VoltGuard — Power-Signature Hardware Trojan Detection</title>
+<meta name="description" content="VoltGuard detects hardware Trojans in embedded systems by watching how they draw power, using a low-cost ESP32 and Raspberry Pi 4 measurement rig and unsupervised machine learning.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a href="#top" class="brand">VoltGuard</a>
+    <nav class="main-nav">
+      <a href="#features">Features</a>
+      <a href="#demo">Demo</a>
+      <a href="#results">Results</a>
+      <a href="#how">How it works</a>
+      <a href="#team">Team</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- HERO -->
+  <section class="hero">
+    <canvas id="scope-canvas"></canvas>
+    <div class="wrap hero-inner">
+      <div class="hero-text">
+        <p class="hero-kicker">Power-signature hardware security</p>
+        <h1>Find the circuit that shouldn't be there.</h1>
+        <p class="hero-sub">
+          VoltGuard watches how a device draws power, not what it says it's doing.
+          A hidden trigger-and-payload circuit — a hardware Trojan — changes that
+          signature the moment it fires. We built a measurement rig around an ESP32
+          and a Raspberry Pi 4, and taught it to notice.
+        </p>
+        <div class="hero-actions">
+          <a href="#demo" class="btn btn-primary">See it detect a Trojan</a>
+          <a href="#results" class="btn btn-ghost">View detection limits</a>
+        </div>
+      </div>
+
+      <div class="readout-panel" aria-label="Live measurement readout">
+        <div class="readout-row">
+          <span class="readout-label">Sample rate</span>
+          <span class="readout-value">860 <span class="unit">SPS</span></span>
+        </div>
+        <div class="readout-row">
+          <span class="readout-label">Payload strength</span>
+          <span class="readout-value" id="strength-readout">40<span class="unit">%</span></span>
+        </div>
+        <div class="readout-row">
+          <span class="readout-label">Detector status</span>
+          <span class="readout-value status-ok" id="status-readout">NORMAL</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STATS STRIP -->
+  <section class="stats-strip">
+    <div class="wrap stats-grid">
+      <div class="stat">
+        <span class="stat-number">6</span>
+        <span class="stat-label">Trojan strength levels tested, from barely-on to maximal</span>
+      </div>
+      <div class="stat">
+        <span class="stat-number">0.5&ndash;1&Omega;</span>
+        <span class="stat-label">Shunt resistor, the only thing standing between a wall socket and a dataset</span>
+      </div>
+      <div class="stat">
+        <span class="stat-number">0</span>
+        <span class="stat-label">Trojan examples the model sees during training &mdash; it only learns "normal"</span>
+      </div>
+      <div class="stat">
+        <span class="stat-number">2</span>
+        <span class="stat-label">Boards: an ESP32 victim and a Raspberry Pi 4 watching its supply current</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section id="features" class="features">
+    <div class="wrap">
+      <h2>Built for one question</h2>
+      <p class="section-sub">Not "can a Trojan be detected," but "at what strength does detection stop working?" Every part of the system exists to answer that.</p>
+
+      <div class="feature-list">
+        <div class="feature-row">
+          <h3>Graduated Trojan payloads</h3>
+          <p>The victim firmware runs a real AES-128 workload with a trigger-based payload whose strength is a single tunable parameter, 0&ndash;100%, instead of one fixed "on/off" Trojan. That turns detection into a measurable curve rather than a yes/no claim.</p>
+        </div>
+        <div class="feature-row">
+          <h3>Unsupervised anomaly detection</h3>
+          <p>The model trains only on clean, Trojan-free power traces. It never sees an infected example during training &mdash; the same constraint a real deployment would face, where labeled Trojan data simply doesn't exist ahead of time.</p>
+        </div>
+        <div class="feature-row">
+          <h3>Dormant vs. triggered, measured separately</h3>
+          <p>A Trojan that's present but waiting for its trigger should look identical to a clean device. VoltGuard treats that as a control case, not an afterthought, so a detection claim means the payload firing &mdash; not just the Trojan existing.</p>
+        </div>
+        <div class="feature-row">
+          <h3>Low-cost measurement path</h3>
+          <p>An ADS1115 and a shunt resistor, read from a Raspberry Pi 4, in place of a benchtop oscilloscope. The tradeoff &mdash; sampling rate, not accuracy &mdash; is exactly what the strength sweep is designed to quantify.</p>
+        </div>
+        <div class="feature-row">
+          <h3>Cross-dataset validation</h3>
+          <p>Before trusting a result on our own hardware, the same pipeline is run against independently published power-trace datasets, so the method is checked on data we didn't collect ourselves.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DEMO -->
+  <section id="demo" class="demo">
+    <div class="wrap">
+      <h2>Turn the Trojan up and watch it get caught</h2>
+      <p class="section-sub">A simplified, in-browser model of what the real detector does: drag the strength slider and watch the trace and verdict change.</p>
+
+      <div class="demo-panel">
+        <canvas id="demo-canvas"></canvas>
+        <div class="demo-controls">
+          <label for="demo-slider">Trojan payload strength</label>
+          <input type="range" id="demo-slider" min="0" max="100" value="0" step="1">
+          <div class="demo-readout">
+            <span>Strength: <strong id="demo-strength-val">0%</strong></span>
+            <span>Verdict: <strong id="demo-verdict">NORMAL</strong></span>
+          </div>
+        </div>
+      </div>
+      <p class="demo-note">This widget is an illustrative simulation for the website, not live hardware data. See the Results section for measured detection performance.</p>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section id="how" class="how">
+    <div class="wrap">
+      <h2>From a flipped bit to a verdict</h2>
+      <div class="how-steps">
+        <div class="how-step">
+          <span class="how-index">01</span>
+          <h3>Trigger</h3>
+          <p>A hidden condition inside the victim firmware &mdash; a counter, a rare input pattern &mdash; decides when the Trojan activates. Until then, it draws no extra power.</p>
+        </div>
+        <div class="how-step">
+          <span class="how-index">02</span>
+          <h3>Payload</h3>
+          <p>Once triggered, the payload runs extra computation at a set strength, drawing measurably more current than the device's normal workload.</p>
+        </div>
+        <div class="how-step">
+          <span class="how-index">03</span>
+          <h3>Measure</h3>
+          <p>A shunt resistor in the supply line turns current into a small voltage. The ADS1115 samples it at 860 SPS; the Pi 4 logs every run with its label and strength.</p>
+        </div>
+        <div class="how-step">
+          <span class="how-index">04</span>
+          <h3>Detect</h3>
+          <p>An unsupervised model, trained only on clean traces, scores each new trace for how far it deviates from "normal." Past a threshold, it's flagged.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- RESULTS -->
+  <section id="results" class="results">
+    <div class="wrap">
+      <h2>The detection-limit curve</h2>
+      <p class="section-sub">Detection accuracy as a function of Trojan payload strength. This is the central result of the project.</p>
+      <div class="results-panel">
+        <svg id="results-chart" viewBox="0 0 640 320" role="img" aria-label="Chart of detection AUC rising with Trojan payload strength">
+          <!-- grid -->
+          <g class="chart-grid"></g>
+          <!-- axes labels added via JS for consistency -->
+        </svg>
+      </div>
+      <p class="results-caveat">Placeholder curve shown until real measurement data replaces it &mdash; see <code>script.js</code> → <code>RESULTS_DATA</code>.</p>
+    </div>
+  </section>
+
+  <!-- TEAM -->
+  <section id="team" class="team">
+    <div class="wrap">
+      <h2>Built by</h2>
+      <div class="team-grid">
+        <div class="team-card">
+          <span class="team-initial">A</span>
+          <h3>[Your Name]</h3>
+          <p class="team-role">[Your Major]</p>
+          <div class="team-links">
+            <a href="#">GitHub</a>
+            <a href="#">LinkedIn</a>
+            <a href="#">Email</a>
+          </div>
+        </div>
+        <div class="team-card">
+          <span class="team-initial">B</span>
+          <h3>[Teammate Name]</h3>
+          <p class="team-role">[Their Major]</p>
+          <div class="team-links">
+            <a href="#">GitHub</a>
+            <a href="#">LinkedIn</a>
+            <a href="#">Email</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="supervision">
+        <h3>Academic supervision</h3>
+        <p>This senior project was developed as part of the [Department Name] at [University Name]. We are grateful for the guidance of our supervisors throughout the semester.</p>
+        <div class="supervisor-grid">
+          <div class="supervisor">
+            <strong>[Supervisor Name]</strong>
+            <span>Project Supervisor &middot; [University Name]</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section id="contact" class="contact">
+    <div class="wrap contact-inner">
+      <div>
+        <h2>Get in touch</h2>
+        <p>Questions about the measurement rig, the dataset, or the detection pipeline &mdash; reach out.</p>
+        <p class="contact-email"><a href="mailto:info@voltguard-project.dev">info@voltguard-project.dev</a></p>
+      </div>
+      <form class="contact-form" onsubmit="event.preventDefault(); this.querySelector('.form-status').textContent='This form is a placeholder — wire it to a form backend (e.g. Formspree) before going live.';">
+        <label for="cf-name">Name</label>
+        <input type="text" id="cf-name" required>
+        <label for="cf-email">Email</label>
+        <input type="email" id="cf-email" required>
+        <label for="cf-message">Message</label>
+        <textarea id="cf-message" rows="4" required></textarea>
+        <button type="submit" class="btn btn-primary">Send</button>
+        <p class="form-status" aria-live="polite"></p>
+      </form>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <div>
+      <span class="brand">VoltGuard</span>
+      <p>Power-signature hardware Trojan detection.<br>Senior project &middot; [University Name]</p>
+    </div>
+    <div class="footer-links">
+      <div>
+        <h4>Project</h4>
+        <a href="#features">Features</a>
+        <a href="#demo">Demo</a>
+        <a href="#results">Results</a>
+      </div>
+      <div>
+        <h4>Team</h4>
+        <a href="#team">Team</a>
+        <a href="#contact">Contact</a>
+      </div>
+    </div>
+  </div>
+  <div class="wrap footer-bottom">
+    &copy; 2026 VoltGuard. Senior Project &middot; [University Name]
+  </div>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
