@@ -413,7 +413,7 @@
 // FormSubmit (https://formsubmit.co) and shows "Sent" on success.
 // ---------------------------------------------------------------
 (function contactForm() {
-  const TO = 'info@raqibs.site';
+  const TO = 'emane6860@gmail.com';
   const form = document.getElementById('contact-form');
   if (!form) return;
   const status = document.getElementById('cf-status');
@@ -434,6 +434,10 @@
       return;
     }
     if (form._honey.value) return; // spam bot filled the hidden field
+    if (location.protocol === 'file:') {
+      show('The form only works on the live website (raqibs.site), not when the file is opened from your computer.', 'error');
+      return;
+    }
 
     button.disabled = true;
     button.textContent = 'Sending…';
@@ -454,12 +458,14 @@
         show('Sent', 'ok');
         form.reset();
       } else if (data.message && /activat/i.test(data.message)) {
-        show('Almost ready: the form is waiting for the site owner to confirm it. Please email us directly for now.', 'error');
+        show('Almost ready: the form is waiting for the site owner to confirm it (check the inbox of ' + TO + ' for an "Activate Form" email).', 'error');
       } else {
-        show('Could not send right now. Please email us directly.', 'error');
+        console.warn('FormSubmit replied', res.status, data);
+        show('Could not send (' + (data.message || ('error ' + res.status)) + '). Please email us directly.', 'error');
       }
     } catch (err) {
-      show('Could not send right now. Please email us directly.', 'error');
+      console.warn('FormSubmit request failed', err);
+      show('Could not reach the mail service. An ad blocker or privacy setting may be blocking formsubmit.co. Please email us directly.', 'error');
     } finally {
       button.disabled = false;
       button.textContent = 'Send';
