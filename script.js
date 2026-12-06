@@ -439,7 +439,7 @@
     button.textContent = 'Sending…';
     show('');
     try {
-      const res = await fetch('https://formsubmit.co/ajax/contact@raqibs.site' + TO, {
+      const res = await fetch('https://formsubmit.co/ajax/info@raqibs.site' + TO, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
         body: JSON.stringify({
