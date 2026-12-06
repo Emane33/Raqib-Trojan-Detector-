@@ -302,17 +302,19 @@
     <div class="wrap contact-inner">
       <div>
         <h2>Get in touch</h2>
-        <p>Questions about the measurement rig, the firmware Trojan or the clustering pipeline &mdash; reach out to the team.</p>
+        <p>Questions about the measurement rig, the firmware Trojan or the clustering pipeline? Send a message and it goes straight to our inbox.</p>
+        <p class="contact-email">Or email directly: <a href="mailto:emane6860@gmail.com">emane6860@gmail.com</a></p>
       </div>
-      <form class="contact-form" onsubmit="event.preventDefault(); this.querySelector('.form-status').textContent='This form is a placeholder — connect it to a form service before going live.';">
+      <form class="contact-form" id="contact-form" novalidate>
         <label for="cf-name">Name</label>
-        <input type="text" id="cf-name" required>
+        <input type="text" id="cf-name" name="name" autocomplete="name" required>
         <label for="cf-email">Email</label>
-        <input type="email" id="cf-email" required>
+        <input type="email" id="cf-email" name="email" autocomplete="email" required>
         <label for="cf-message">Message</label>
-        <textarea id="cf-message" rows="4" required></textarea>
-        <button type="submit" class="btn btn-primary">Send</button>
-        <p class="form-status" aria-live="polite"></p>
+        <textarea id="cf-message" name="message" rows="4" required></textarea>
+        <input type="text" name="_honey" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <button type="submit" class="btn btn-primary" id="cf-send">Send</button>
+        <p class="form-status" id="cf-status" aria-live="polite"></p>
       </form>
     </div>
   </section>
