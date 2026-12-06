@@ -441,3 +441,9 @@ section { padding: 88px 0; }
 @media (max-width: 880px) {
   .prototype-inner { grid-template-columns: 1fr; }
 }
+
+.form-status.ok { color: var(--teal); font-weight: 600; font-size: 1rem; }
+.form-status.error { color: var(--red); }
+.contact-form button:disabled { opacity: .6; cursor: wait; }
+.hp-field { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+.contact-email a { color: var(--accent); }
