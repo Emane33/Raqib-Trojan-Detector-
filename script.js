@@ -406,3 +406,63 @@
   });
   el('line', { x1: M.left, x2: W - M.right, y1: y(0), y2: y(0), stroke: '#93A0A3' });
 })();
+
+
+// ---------------------------------------------------------------
+// Contact form: sends the message to the team inbox through
+// FormSubmit (https://formsubmit.co) and shows "Sent" on success.
+// ---------------------------------------------------------------
+(function contactForm() {
+  const TO = 'emane6860@gmail.com';
+  const form = document.getElementById('contact-form');
+  if (!form) return;
+  const status = document.getElementById('cf-status');
+  const button = document.getElementById('cf-send');
+
+  function show(text, kind) {
+    status.textContent = text;
+    status.className = 'form-status ' + (kind || '');
+  }
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const name = form.name.value.trim();
+    const email = form.email.value.trim();
+    const message = form.message.value.trim();
+    if (!name || !message || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      show('Please fill in your name, a valid email and a message.', 'error');
+      return;
+    }
+    if (form._honey.value) return; // spam bot filled the hidden field
+
+    button.disabled = true;
+    button.textContent = 'Sending…';
+    show('');
+    try {
+      const res = await fetch('https://formsubmit.co/ajax/' + TO, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify({
+          name, email, message,
+          _subject: 'RAQIB website message from ' + name,
+          _replyto: email,
+          _template: 'table',
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && String(data.success) === 'true') {
+        show('Sent', 'ok');
+        form.reset();
+      } else if (data.message && /activat/i.test(data.message)) {
+        show('Almost ready: the form is waiting for the site owner to confirm it. Please email us directly for now.', 'error');
+      } else {
+        show('Could not send right now. Please email us directly.', 'error');
+      }
+    } catch (err) {
+      show('Could not send right now. Please email us directly.', 'error');
+    } finally {
+      button.disabled = false;
+      button.textContent = 'Send';
+    }
+  });
+})();
