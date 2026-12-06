@@ -413,7 +413,7 @@
 // FormSubmit (https://formsubmit.co) and shows "Sent" on success.
 // ---------------------------------------------------------------
 (function contactForm() {
-  const TO = 'emane6860@gmail.com';
+  const TO = 'info@raqibs.site';
   const form = document.getElementById('contact-form');
   if (!form) return;
   const status = document.getElementById('cf-status');
@@ -439,7 +439,7 @@
     button.textContent = 'Sending…';
     show('');
     try {
-      const res = await fetch('https://formsubmit.co/ajax/' + TO, {
+      const res = await fetch('https://formsubmit.co/ajax/contact@raqibs.site' + TO, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
         body: JSON.stringify({
